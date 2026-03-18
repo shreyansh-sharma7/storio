@@ -5,7 +5,7 @@ export type Result<T> = { data: T; error: null } | { data: null; error: string }
 export type { Session, User } from '@supabase/supabase-js'
 
 // --- Domain ---
-export type StorageType = 'garage' | 'basement' | 'outdoor' | 'locker'
+export type StorageType = 'garage' | 'basement' | 'outdoor' | 'locker' | 'other'
 export type BookingStatus = 'pending' | 'approved' | 'rejected' | 'ended'
 
 export interface UserProfile {
