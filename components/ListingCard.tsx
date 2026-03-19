@@ -13,10 +13,10 @@ const TYPE_LABELS: Record<StorageType, string> = {
 interface ListingCardProps {
   listing: Listing
   onPress: () => void
+  photoUrl?: string | null
 }
 
-export function ListingCard({ listing, onPress }: ListingCardProps) {
-  const photoUrl = listing.photo_urls?.[0] ?? null
+export function ListingCard({ listing, onPress, photoUrl = null }: ListingCardProps) {
 
   return (
     <TouchableOpacity

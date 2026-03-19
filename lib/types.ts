@@ -32,8 +32,11 @@ export interface Listing {
   is_available: boolean
   accessibility: AccessibilityType | null
   features: ListingFeature[]
-  photo_urls: string[]
   created_at: string
+}
+
+export interface ListingWithHost extends Listing {
+  users: UserProfile
 }
 
 export interface Booking {

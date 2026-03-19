@@ -1,7 +1,7 @@
 import { ListingCard } from "@/components/ListingCard";
 import { Button } from "@/components/ui/Button";
 import type { AccessibilityType, Listing, StorageType } from "@/lib/types";
-import { searchListings } from "@/scripts/listings";
+import { getListingPhotoUrls, searchListings } from "@/scripts/listings";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
@@ -152,6 +152,7 @@ export default function SearchListings() {
   const router = useRouter();
 
   const [allListings, setAllListings] = useState<Listing[]>([]);
+  const [photoUrls, setPhotoUrls] = useState<Record<string, string | null>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -176,8 +177,18 @@ export default function SearchListings() {
       setIsLoading(false);
       return;
     }
-    setAllListings(data ?? []);
+    const listings = data ?? [];
+    setAllListings(listings);
     setIsLoading(false);
+
+    // Fetch first photo URL for each listing in parallel
+    const entries = await Promise.all(
+      listings.map(async (l) => {
+        const { data: urls } = await getListingPhotoUrls(l.id);
+        return [l.id, urls?.[0] ?? null] as const;
+      })
+    );
+    setPhotoUrls(Object.fromEntries(entries));
   }
 
   useEffect(() => {
@@ -268,10 +279,15 @@ export default function SearchListings() {
 
       {/* Results count */}
       {!isLoading && !error && (
-        <Text className="px-4 mb-2 text-sm text-gray-500">
-          {filteredListings.length}{" "}
-          {filteredListings.length === 1 ? "space" : "spaces"}
-        </Text>
+        <View className="flex-row items-center justify-between px-4 mb-2">
+          <Text className="text-sm text-gray-500">
+            {filteredListings.length}{" "}
+            {filteredListings.length === 1 ? "result" : "results"}
+          </Text>
+          <Pressable onPress={fetchListings} hitSlop={8}>
+            <Ionicons name="reload-outline" size={16} color="#9ca3af" />
+          </Pressable>
+        </View>
       )}
 
       {/* Loading */}
@@ -305,6 +321,7 @@ export default function SearchListings() {
           renderItem={({ item }) => (
             <ListingCard
               listing={item}
+              photoUrl={photoUrls[item.id] ?? null}
               onPress={() => router.push(`/view-listing/${item.id}` as any)}
             />
           )}

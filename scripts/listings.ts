@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase";
-import type { AccessibilityType, Listing, ListingFeature, Result, StorageType } from "@/lib/types";
+import type { AccessibilityType, Listing, ListingFeature, ListingWithHost, Result, StorageType } from "@/lib/types";
 import { decode } from "base64-arraybuffer";
 
 export type CreateListingInput = {
@@ -30,7 +30,7 @@ export async function createListing(
   return { data, error: null };
 }
 
-export async function getListing(id: string): Promise<Result<Listing>> {
+export async function getListing(id: string): Promise<Result<ListingWithHost>> {
   const { data, error } = await supabase
     .from("listings")
     .select("*, users(*)")
@@ -88,7 +88,7 @@ export async function deleteListing(id: string): Promise<Result<null>> {
 
 type PhotoInput = { base64: string; ext: string }
 
-// Uploads photos to listing-photos/<listingId>/<filename> and saves public URLs to the listing row
+// Uploads photos to listing-photos/<listingId>/<filename> and returns their public URLs
 export async function uploadListingPhotos(
   listingId: string,
   photos: PhotoInput[]
@@ -112,14 +112,23 @@ export async function uploadListingPhotos(
     publicUrls.push(urlData.publicUrl)
   }
 
-  const { error: updateError } = await supabase
-    .from('listings')
-    .update({ photo_urls: publicUrls })
-    .eq('id', listingId)
-
-  if (updateError) return { data: null, error: updateError.message }
-
   return { data: publicUrls, error: null }
+}
+
+// Lists all files under listing-photos/<listingId>/ and returns their public URLs
+export async function getListingPhotoUrls(listingId: string): Promise<Result<string[]>> {
+  const { data: files, error } = await supabase.storage
+    .from('listing-photos')
+    .list(listingId)
+
+  if (error) return { data: null, error: error.message }
+  if (!files || files.length === 0) return { data: [], error: null }
+
+  const urls = files.map((file) =>
+    supabase.storage.from('listing-photos').getPublicUrl(`${listingId}/${file.name}`).data.publicUrl
+  )
+
+  return { data: urls, error: null }
 }
 
 export async function toggleAvailability(
