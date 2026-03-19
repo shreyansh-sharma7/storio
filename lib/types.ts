@@ -6,6 +6,8 @@ export type { Session, User } from '@supabase/supabase-js'
 
 // --- Domain ---
 export type StorageType = 'garage' | 'basement' | 'outdoor' | 'locker' | 'other'
+export type AccessibilityType = 'daily' | 'weekly' | '24/7'
+export type ListingFeature = 'security_cameras' | 'climate_controlled' | 'well_lit'
 export type BookingStatus = 'pending' | 'approved' | 'rejected' | 'ended'
 
 export interface UserProfile {
@@ -28,6 +30,9 @@ export interface Listing {
   lat: number
   lng: number
   is_available: boolean
+  accessibility: AccessibilityType | null
+  features: ListingFeature[]
+  photo_urls: string[]
   created_at: string
 }
 
@@ -48,3 +53,4 @@ export interface Review {
   body: string
   created_at: string
 }
+

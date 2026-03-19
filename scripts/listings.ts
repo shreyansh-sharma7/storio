@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase";
-import type { Listing, Result, StorageType } from "@/lib/types";
+import type { AccessibilityType, Listing, ListingFeature, Result, StorageType } from "@/lib/types";
 import { decode } from "base64-arraybuffer";
 
 export type CreateListingInput = {
@@ -9,6 +9,8 @@ export type CreateListingInput = {
   size_sqft: number;
   price_per_month: number;
   address: string;
+  accessibility: AccessibilityType | null;
+  features: ListingFeature[];
 };
 
 export async function createListing(
@@ -55,7 +57,7 @@ export async function getListingsForHost(
 export async function searchListings(): Promise<Result<Listing[]>> {
   const { data, error } = await supabase
     .from("listings")
-    .select("*, users(*)")
+    .select("*")
     .eq("is_available", true)
     .order("created_at", { ascending: false });
 
@@ -86,7 +88,7 @@ export async function deleteListing(id: string): Promise<Result<null>> {
 
 type PhotoInput = { base64: string; ext: string }
 
-// Uploads photos to listing-photos/<listingId>/<filename>, returns public URLs
+// Uploads photos to listing-photos/<listingId>/<filename> and saves public URLs to the listing row
 export async function uploadListingPhotos(
   listingId: string,
   photos: PhotoInput[]
@@ -109,6 +111,13 @@ export async function uploadListingPhotos(
 
     publicUrls.push(urlData.publicUrl)
   }
+
+  const { error: updateError } = await supabase
+    .from('listings')
+    .update({ photo_urls: publicUrls })
+    .eq('id', listingId)
+
+  if (updateError) return { data: null, error: updateError.message }
 
   return { data: publicUrls, error: null }
 }
