@@ -4,6 +4,7 @@ import { signUp, updateUserProfile } from "@/scripts/users";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -39,7 +40,11 @@ export default function SignupScreen() {
     setError(null);
     setIsLoading(true);
 
-    const { data: session, error: signUpError } = await signUp(email, password, name);
+    const { data: session, error: signUpError } = await signUp(
+      email,
+      password,
+      name,
+    );
     if (signUpError) {
       setIsLoading(false);
       setError(signUpError);
@@ -76,7 +81,11 @@ export default function SignupScreen() {
         >
           <View className="gap-8">
             <View className="gap-2 flex items-center text-center">
-              <Text className="text-3xl font-bold text-indigo-500">Storio</Text>
+              <Image
+                source={require("@/assets/images/storio_logo.jpeg")}
+                className="w-96 h-48"
+                resizeMode="contain"
+              />
               <Text className="text-2xl font-bold text-gray-900">
                 Create account
               </Text>

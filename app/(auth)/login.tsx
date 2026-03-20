@@ -4,6 +4,7 @@ import { signIn } from "@/scripts/users";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -40,12 +41,21 @@ export default function LoginScreen() {
         className="flex-1"
       >
         <ScrollView
-          contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 32 }}
+          contentContainerStyle={{
+            flexGrow: 1,
+            justifyContent: "center",
+            paddingHorizontal: 16,
+            paddingVertical: 32,
+          }}
           keyboardShouldPersistTaps="handled"
         >
           <View className="gap-8">
             <View className="gap-2 w-full text-center items-center">
-              <Text className="text-3xl font-bold text-indigo-500">Storio</Text>
+              <Image
+                source={require("@/assets/images/storio_logo.jpeg")}
+                className="w-96 h-48"
+                resizeMode="contain"
+              />
               <Text className="text-2xl font-bold text-gray-900">
                 Welcome back
               </Text>

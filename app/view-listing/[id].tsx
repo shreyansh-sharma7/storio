@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/Button";
-import { getListing, getListingPhotoUrls } from "@/scripts/listings";
 import type {
   AccessibilityType,
   ListingFeature,
@@ -7,6 +6,7 @@ import type {
   StorageType,
   UserProfile,
 } from "@/lib/types";
+import { getListing, getListingPhotoUrls } from "@/scripts/listings";
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -78,7 +78,11 @@ interface PhotoCarouselProps {
   onIndexChange: (index: number) => void;
 }
 
-function PhotoCarousel({ urls, activeIndex, onIndexChange }: PhotoCarouselProps) {
+function PhotoCarousel({
+  urls,
+  activeIndex,
+  onIndexChange,
+}: PhotoCarouselProps) {
   const safeUrls = urls ?? [];
 
   if (safeUrls.length === 0) {
@@ -103,7 +107,7 @@ function PhotoCarousel({ urls, activeIndex, onIndexChange }: PhotoCarouselProps)
         showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={(e) => {
           const index = Math.round(
-            e.nativeEvent.contentOffset.x / SCREEN_WIDTH
+            e.nativeEvent.contentOffset.x / SCREEN_WIDTH,
           );
           onIndexChange(index);
         }}
@@ -295,7 +299,9 @@ export default function ViewListing() {
 
   return (
     <SafeAreaView edges={["bottom"]} className="flex-1 bg-white">
-      <Stack.Screen options={{ title: listing?.title ?? "" }} />
+      <Stack.Screen
+        options={{ title: listing?.title ?? "", headerBackTitle: "" }}
+      />
 
       {/* Loading */}
       {isLoading && (
@@ -343,11 +349,7 @@ export default function ViewListing() {
 
               {/* Address */}
               <View className="flex-row items-center gap-1.5">
-                <Ionicons
-                  name="location-outline"
-                  size={16}
-                  color="#6b7280"
-                />
+                <Ionicons name="location-outline" size={16} color="#6b7280" />
                 <Text className="text-sm text-gray-500 flex-1">
                   {listing.address}
                 </Text>
